@@ -673,10 +673,16 @@ details.callout[open] .callout-fold {
 
 /* ==Highlight== 用のスタイル */
 mark {
-  background-color: rgba(255, 224, 0, 0.35);
+  background-color: rgba(var(--highlight-rgb, 255, 224, 0), 0.35);
   color: inherit;
   padding: 0.1em 0.25em;
 }
+mark[data-highlight="red"]    { --highlight-rgb: var(--color-red-rgb); }
+mark[data-highlight="orange"] { --highlight-rgb: var(--color-orange-rgb); }
+mark[data-highlight="yellow"] { --highlight-rgb: 255, 224, 0; }
+mark[data-highlight="green"]  { --highlight-rgb: var(--color-green-rgb); }
+mark[data-highlight="blue"]   { --highlight-rgb: var(--color-blue-rgb); }
+mark[data-highlight="purple"] { --highlight-rgb: var(--color-purple-rgb); }
 
 /* タスクリスト用のスタイル */
 .task-list-item {

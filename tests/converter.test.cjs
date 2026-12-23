@@ -75,3 +75,14 @@ test('code stays literal and a bad formula does not prevent the next SVG', () =>
   assert.match(html, /class="math-error">\$\\badcommand\$<\/span>/);
   assert.equal(html.match(/<svg/g)?.length, 1);
 });
+
+test('Obsidian highlight colors use data-highlight and hide only the color prefix', () => {
+  const colors = ['red', 'orange', 'yellow', 'green', 'blue', 'purple'];
+  [...'🔴🟠🟡🟢🔵🟣'].forEach((emoji, i) => {
+    assert.equal(render('==' + emoji + '重要=='), '<p><mark data-highlight="' + colors[i] + '">重要</mark></p>\n');
+  });
+  assert.equal(render('==通常==と==🔵**青**=='), '<p><mark>通常</mark>と<mark data-highlight="blue"><strong>青</strong></mark></p>\n');
+  assert.match(render('==途中🔴=='), /<mark>途中🔴<\/mark>/);
+  assert.match(render('> [!note]\n> ==🟢$x$=='), /<mark data-highlight="green"><span class="math-inline"/);
+  assert.doesNotMatch(render('`==🔴例==`\n\n```\n==🟢例==\n```'), /<mark/);
+});

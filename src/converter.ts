@@ -34,6 +34,37 @@ const md = new MarkdownIt({
 
 md.use(footnote);
 
+const highlightColors = new Map([
+  ['🔴', 'red'], ['🟠', 'orange'], ['🟡', 'yellow'],
+  ['🟢', 'green'], ['🔵', 'blue'], ['🟣', 'purple'],
+]);
+
+// コード内の記法はそのまま残し、ハイライト内の強調やリンクも解析する。
+md.inline.ruler.before('emphasis', 'obsidian_highlight', (state, silent) => {
+  if (!state.src.startsWith('==', state.pos)) return false;
+  let start = state.pos + 2;
+  const end = state.src.indexOf('==', start);
+  if (end <= start || end + 2 > state.posMax) return false;
+  const color = highlightColors.get(state.src.slice(start, start + 2));
+  if (color) {
+    start += 2;
+    if (state.src[start] === '\uFE0F') start++;
+    if (start === end) return false;
+  }
+  if (!silent) {
+    const open = state.push('mark_open', 'mark', 1);
+    if (color) open.attrSet('data-highlight', color);
+    const max = state.posMax;
+    state.pos = start;
+    state.posMax = end;
+    state.md.inline.tokenize(state);
+    state.posMax = max;
+    state.push('mark_close', 'mark', -1);
+  }
+  state.pos = end + 2;
+  return true;
+});
+
 // 画像はインライン解析時にHTMLへ変換する。事前に <img> に置換すると、
 // 行頭の画像と後続のMarkdownがHTMLブロックとして扱われてしまう。
 md.inline.ruler.before('image', 'obsidian_image', (state, silent) => {
@@ -173,9 +204,6 @@ export function convertNote(
   let cleanContent = content
     .replace(/%%[\s\S]*?%%/g, '')
     .replace(/<!--[\s\S]*?-->/g, '');
-
-  // ==Highlight== 構文を <mark>Highlight</mark> に置換
-  cleanContent = cleanContent.replace(/==([\s\S]+?)==/g, '<mark>$1</mark>');
 
   // 1. 数式の退避 (プリプロセス)
   const { processed: withoutMath, mathList } = extractMath(cleanContent);

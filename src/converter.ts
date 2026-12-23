@@ -1,3 +1,4 @@
+import { createMathRenderer } from './math';
 import MarkdownIt from 'markdown-it';
 import hljs from 'highlight.js';
 import footnote from 'markdown-it-footnote';
@@ -71,6 +72,7 @@ md.renderer.rules.fence = (tokens, idx, options, env, self) => {
 
 interface MathPlaceholder {
   placeholder: string;
+  source: string;
   tex: string;
   isBlock: boolean;
 }
@@ -97,7 +99,7 @@ function extractMath(content: string): { processed: string; mathList: MathPlaceh
       }
     }
     const placeholder = `MATHBLOCKPLACEHOLDER${index}XYZ`;
-    mathList.push({ placeholder, tex: tex.trim(), isBlock: true });
+    mathList.push({ placeholder, source: _match, tex: tex.trim(), isBlock: true });
     index++;
     return placeholder;
   });
@@ -106,7 +108,7 @@ function extractMath(content: string): { processed: string; mathList: MathPlaceh
   processed = processed.replace(/(?<!\\)\$([^\$\n]+?)(?<!\\)\$/g, (match, tex) => {
     if (tex.trim() === '') return match;
     const placeholder = `MATHINLINEPLACEHOLDER${index}XYZ`;
-    mathList.push({ placeholder, tex: tex.trim(), isBlock: false });
+    mathList.push({ placeholder, source: match, tex: tex.trim(), isBlock: false });
     index++;
     return placeholder;
   });
@@ -114,21 +116,26 @@ function extractMath(content: string): { processed: string; mathList: MathPlaceh
   return { processed, mathList };
 }
 
-/**
- * プレースホルダーを元のTeX数式に戻す。
- * これによりブラウザ上の MathJax が検知・レンダリングできるようになる。
- */
-function restoreMath(html: string, mathList: MathPlaceholder[]): string {
-  let result = html;
-  for (const item of mathList) {
-    const cleanTex = item.tex.replace(/[\u200B-\u200D\uFEFF]/g, '');
-    const restored = item.isBlock
-      ? `$$\n${cleanTex}\n$$`
-      : `$${cleanTex}$`;
-    result = result.split(item.placeholder).join(restored);
-  }
-  return result;
-}
+// Render only Markdown text tokens. Code, image alt text and HTML attributes stay literal.
+const mathPattern = /MATH(?:BLOCK|INLINE)PLACEHOLDER(\d+)XYZ/g;
+md.renderer.rules.text = (tokens, idx, _options, env) => {
+  const text = md.utils.escapeHtml(tokens[idx].content);
+  if (!env.mathList?.length) return text;
+  return text.replace(mathPattern, (key, index) => {
+    const item: MathPlaceholder = env.mathList[index];
+    if (item?.placeholder !== key) return key;
+    const tex = item.tex.replace(/[\u200B-\u200D\uFEFF]/g, '');
+    try {
+      env.renderMath ??= createMathRenderer();
+      const svg = env.renderMath(tex, item.isBlock);
+      const kind = item.isBlock ? 'math-block' : 'math-inline';
+      return '<span class="' + kind + '" role="img" aria-label="' + escAttr(tex) +
+        '" data-tex="' + escAttr(tex) + '">' + svg + '</span>';
+    } catch {
+      return '<span class="math-error">' + escHtml(item.source) + '</span>';
+    }
+  });
+};
 
 /**
  * Markdownからフロントマターブロック (--- ... ---) を除去する
@@ -180,7 +187,7 @@ export function convertNote(
   processed = processWikilinks(processed, collectedNotes, noteName, context);
 
   // 4. Markdown → HTML
-  let html = md.render(processed);
+  let html = md.render(processed, { mathList });
   if (context) {
     html = html.replace(/href="([^"]+)"/g, (match, href: string) => {
       if (/^(?:#|[a-z][a-z\d+.-]*:|\/\/)/i.test(href)) return match;
@@ -200,7 +207,10 @@ export function convertNote(
     .replace(/<li>\[x\]\s*/g, '<li class="task-list-item"><input type="checkbox" checked disabled class="task-list-item-checkbox"> ');
 
   // 5. 数式の復元 (ポストプロセス)
-  html = restoreMath(html, mathList);
+  html = html.replace(mathPattern, (key, index) => {
+    const item = mathList[index];
+    return item?.placeholder === key ? escAttr(item.source) : key;
+  });
 
   // 6. 見出しに id 付与
   html = addHeadingIds(html, context?.slugForNote(noteName) ?? makeSlug(noteName));

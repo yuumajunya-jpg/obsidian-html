@@ -12,3 +12,4 @@ await copyFile('styles.css', 'plugin/obsidian-html/styles.css');
 await copyFile('manifest.json', 'plugin/obsidian-html/manifest.json');
 await cp('dist/templates', 'plugin/obsidian-html/templates', { recursive: true });
 console.log('Plugin built: plugin/obsidian-html');
+await copyFile('node_modules/mathjax-full/LICENSE', 'plugin/obsidian-html/MathJax-LICENSE.txt');

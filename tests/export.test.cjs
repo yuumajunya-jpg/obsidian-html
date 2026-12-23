@@ -37,7 +37,7 @@ function fixture(base) {
     'End.md': {},
   };
   const content = {
-    'Root.md': '[[a/Same#Section|Alpha]] [[b/Same|Beta]]\n\n[B](b/Same.md)\n\n![[image.png|300]]',
+    'Root.md': '[[a/Same#Section|Alpha]] [[b/Same|Beta]]\n\n[B](b/Same.md)\n\n![[image.png|300]]\n\n$x^2$',
     'a/Same.md': '## Section\nAlpha content', 'b/Same.md': 'Beta content', 'End.md': 'End content',
   };
   return {
@@ -174,10 +174,14 @@ test('build embeds resolved images and links without CLI, protects existing file
     assert.equal(classes.has('sidebar-open'), width > 768);
   }
   assert.match(html, /<body class="sidebar-open">/);
-  assert.match(html, /<script defer src="https:\/\/cdn\.jsdelivr\.net\/npm\/mermaid/);
-  assert.ok(html.indexOf('menuToggle.addEventListener') < html.indexOf('<script defer src='));
+  assert.match(html, /class="math-inline"[^>]*><svg/);
+  assert.doesNotMatch(html, /<script[^>]+src=|window\.MathJax/);
   await assert.rejects(buildHtml(options), { code: 'EEXIST' });
   assert.equal(fs.readFileSync(outputPath, 'utf8'), html);
+  graph.nodes.get(graph.startNote).content += '\n\n```mermaid\ngraph TD\nA-->B\n```';
   await buildHtml({ ...options, overwrite: true });
+  const withDiagram = fs.readFileSync(outputPath, 'utf8');
+  assert.match(withDiagram, /<script defer src="https:\/\/cdn\.jsdelivr\.net\/npm\/mermaid/);
+  assert.ok(withDiagram.indexOf('menuToggle.addEventListener') < withDiagram.indexOf('<script defer src='));
   await assert.rejects(buildHtml({ ...options, overwrite: true, customCssPath: path.join(base, 'missing.css') }), { code: 'ENOENT' });
 });

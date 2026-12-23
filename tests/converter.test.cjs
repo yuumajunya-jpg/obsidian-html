@@ -48,7 +48,7 @@ test('quoted display math drops only the quote markers, including on the closing
   for (const newline of ['\n', '\r\n']) {
     for (const quote of ['> ', '>> ', '> > ']) {
       const html = render(['前', '$$', 'a > b', '> c', '$$', '後'].map(line => quote + line).join(newline));
-      assert.ok(html.replace(/\r\n/g, '\n').includes('$$\na > b\n> c\n$$'), html);
+      assert.ok(html.replace(/\r\n/g, '\n').includes('data-tex="a &gt; b\n&gt; c"'), html);
       assert.match(html, /<blockquote>[\s\S]*前[\s\S]*後[\s\S]*<\/blockquote>/);
     }
   }
@@ -56,6 +56,22 @@ test('quoted display math drops only the quote markers, including on the closing
 
 test('callout math preserves TeX line breaks and outside math keeps leading inequalities', () => {
   const html = render('> [!note]\n> $$\n> x = 1 \\\\\n> y > 2\n> $$');
-  assert.ok(html.includes('$$\nx = 1 \\\\\ny > 2\n$$'), html);
-  assert.ok(render('$$\nx\n> 0\n$$').includes('$$\nx\n> 0\n$$'));
+  assert.ok(html.includes('data-tex="x = 1 \\\\\ny &gt; 2"'), html);
+  assert.ok(render('$$\nx\n> 0\n$$').includes('data-tex="x\n&gt; 0"'));
+});
+
+test('inline and display math embed standalone SVG and preserve source', () => {
+  const html = render('$a < b$\n\n$$\\frac{1}{2}$$');
+  assert.match(html, /class="math-inline"[^>]*data-tex="a &lt; b"><svg/);
+  assert.match(html, /class="math-block"[^>]*><svg/);
+  assert.match(html, /<path /);
+  assert.doesNotMatch(html, /<use |math-error|PLACEHOLDER/);
+});
+
+test('code stays literal and a bad formula does not prevent the next SVG', () => {
+  const html = render('`$x$`\n\n```\n$$x$$\n```\n\n$\\badcommand$ and $y$');
+  assert.match(html, /<code>\$x\$<\/code>/);
+  assert.ok(html.includes('$$x$$'));
+  assert.match(html, /class="math-error">\$\\badcommand\$<\/span>/);
+  assert.equal(html.match(/<svg/g)?.length, 1);
 });

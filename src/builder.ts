@@ -79,20 +79,6 @@ function assembleHtml(params: {
 ${css}
 ${hljsCss}
   </style>
-  <!-- MathJax Configuration & Script (本家 Obsidian と同じ MathJax での表示) -->
-  <script>
-    window.MathJax = {
-      tex: {
-        inlineMath: [['$', '$']],
-        displayMath: [['$$', '$$']],
-        processEscapes: true
-      },
-      options: {
-        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
-      }
-    };
-  </script>
-  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 </head>
 <body class="sidebar-open">
   <!-- ===== サイドバー ===== -->
@@ -134,7 +120,7 @@ ${hljsCss}
     'use strict';
     ${inlineJs()}
   </script>
-  <!-- 外部ライブラリの取得でサイドバー操作を待たせない -->
+  ${sortedNotes.some(note => note.html.includes('class="mermaid"')) ? `
   <script defer src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function () {
@@ -149,7 +135,7 @@ ${hljsCss}
       });
     }
     });
-  </script>
+  </script>` : ''}
 </body>
 </html>`;
 }

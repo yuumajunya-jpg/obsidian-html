@@ -1,6 +1,6 @@
 {
   "name": "obsidian-html",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "ObsidianノートをリンクをたどりながらHTML単一ファイルに変換するツール",
   "main": "./dist/index.js",
   "bin": {
@@ -23,7 +23,8 @@
     "katex": "^0.18.0",
     "markdown-it": "^14.1.0",
     "markdown-it-footnote": "^4.0.0",
-    "markdown-it-task-lists": "^2.1.1"
+    "markdown-it-task-lists": "^2.1.1",
+    "mathjax-full": "^3.2.2"
   },
   "devDependencies": {
     "@types/markdown-it": "^14.1.2",

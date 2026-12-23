@@ -2,6 +2,7 @@ import { App, Modal, Notice, Plugin, PluginSettingTab, Setting, TFile } from 'ob
 import * as fs from 'fs';
 import * as path from 'path';
 import { buildHtml } from './builder';
+import { drawDiagram } from './diagram';
 import { crawlVault, imageResolver, noteSlug, noteKey, parseDepth, resolveOutput, vaultBasePath } from './plugin-export';
 
 interface HtmlSettings {
@@ -67,6 +68,8 @@ export default class HtmlExportPlugin extends Plugin {
       fs.mkdirSync(path.dirname(outputPath), { recursive: true });
       await buildHtml({
         graph, outputPath, theme: settings.theme, templateDir, overwrite: true,
+        renderDiagram: async (source, theme) =>
+          drawDiagram({ source, theme }, (await import('mermaid')).default),
         customCssPath: settings.customCssPath.trim() ? path.resolve(base, settings.customCssPath.trim()) : undefined,
         conversionContext: key => ({
           resolveNote: link => {

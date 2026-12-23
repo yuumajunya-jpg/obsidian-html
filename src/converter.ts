@@ -89,7 +89,9 @@ md.renderer.rules.fence = (tokens, idx, options, env, self) => {
   const langName = info.split(/\s+/)[0];
 
   if (langName === 'mermaid') {
-    return `<div class="mermaid">${md.utils.escapeHtml(token.content)}</div>`;
+    const source = env.sources.get(token.content.trim()) ?? token.content;
+    const index = env.diagrams.push(source) - 1;
+    return `<pre class="mermaid-source" data-diagram="${index}"><code>${md.utils.escapeHtml(source)}</code></pre>`;
   }
 
   return defaultFenceRenderer
@@ -197,8 +199,25 @@ export function convertNote(
   vaultPath: string,
   frontmatter: Record<string, unknown>,
   context?: ConversionContext
-): { html: string; frontmatter: Record<string, unknown> } {
-  const content = stripFrontmatter(rawContent);
+): { html: string; frontmatter: Record<string, unknown>; diagrams: string[] } {
+  let content = stripFrontmatter(rawContent);
+  const diagrams: string[] = [];
+  const sources = new Map<string, string>();
+  // Protect Mermaid comments (%%), links and math from Obsidian preprocessing.
+  if (content.includes('mermaid')) {
+    const lines = content.split(/\r?\n/);
+    const blocks: ReturnType<typeof md.parse> = [];
+    md.block.parse(lines.join('\n'), md, {}, blocks);
+    for (const token of blocks.reverse()) {
+      if (token.type !== 'fence' || !token.map || token.info.trim().split(/\s+/)[0] !== 'mermaid') continue;
+      const [start, end] = token.map;
+      const key = 'MERMAIDSOURCE' + start;
+      sources.set(key, token.content);
+      const prefix = lines[start].split(token.markup)[0].replace(/[^>\s]/g, ' ');
+      lines.splice(start + 1, end - start - 1, prefix + key, prefix + token.markup);
+    }
+    content = lines.join('\n');
+  }
 
   // コメントアウトを除去 (Obsidian 形式 %% と HTML 形式 <!-- -->)
   let cleanContent = content
@@ -215,7 +234,7 @@ export function convertNote(
   processed = processWikilinks(processed, collectedNotes, noteName, context);
 
   // 4. Markdown → HTML
-  let html = md.render(processed, { mathList });
+  let html = md.render(processed, { mathList, sources, diagrams });
   if (context) {
     html = html.replace(/href="([^"]+)"/g, (match, href: string) => {
       if (/^(?:#|[a-z][a-z\d+.-]*:|\/\/)/i.test(href)) return match;
@@ -248,7 +267,7 @@ export function convertNote(
     html = embedImages(html, vaultPath, noteName, context?.resolveImage);
   }
 
-  return { html, frontmatter: frontmatter as Record<string, unknown> };
+  return { html, frontmatter: frontmatter as Record<string, unknown>, diagrams };
 }
 
 // ──────────────────────────────────────────

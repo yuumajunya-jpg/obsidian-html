@@ -703,3 +703,10 @@ mark[data-highlight="purple"] { --highlight-rgb: var(--color-purple-rgb); }
   text-decoration: line-through;
   color: var(--text-muted);
 }
+
+.note-content img.mermaid-diagram {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1em auto;
+}

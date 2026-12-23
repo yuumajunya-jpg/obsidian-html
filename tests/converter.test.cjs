@@ -76,6 +76,14 @@ test('code stays literal and a bad formula does not prevent the next SVG', () =>
   assert.equal(html.match(/<svg/g)?.length, 1);
 });
 
+test('Mermaid fences protect comments, indentation, labels and callout diagrams', () => {
+  const flow = 'flowchart TD\n  %% first\n  A[[開始]] --> B["$x$"]\n  %% second\n';
+  const raw = '~~~mermaid\n' + flow + '~~~\n\n> [!note]\n> ```mermaid\n> graph LR\n> A-->B\n> ```';
+  const result = convertNote('Root', raw, new Set(), '', {});
+  assert.deepEqual(result.diagrams, [flow, 'graph LR\nA-->B\n']);
+  assert.doesNotMatch(result.html, /MERMAIDSOURCE|math-inline|class="wikilink/);
+});
+
 test('Obsidian highlight colors use data-highlight and hide only the color prefix', () => {
   const colors = ['red', 'orange', 'yellow', 'green', 'blue', 'purple'];
   [...'🔴🟠🟡🟢🔵🟣'].forEach((emoji, i) => {

@@ -20,7 +20,20 @@ export async function buildHtml(options: BuildOptions): Promise<void> {
   const collectedNotes = new Set(graph.nodes.keys());
   for (const [name, node] of graph.nodes) {
     const result = convertNote(name, node.content, collectedNotes, graph.vaultPath, node.frontmatter, options.conversionContext?.(name));
-    node.html = result.html;
+    const images = new Map<number, string>();
+    for (const [i, source] of result.diagrams.entries()) {
+      if (!options.renderDiagram) break;
+      try {
+        const svg = await options.renderDiagram(source, theme);
+        const data = Buffer.from(svg).toString('base64');
+        images.set(i, '<img class="mermaid-diagram" alt="Mermaid 図 ' + (i + 1) +
+          '" src="data:image/svg+xml;base64,' + data + '">');
+      } catch (error) {
+        console.warn('Mermaid の変換に失敗しました。ソースを表示します。', name, error);
+      }
+    }
+    node.html = result.html.replace(/<pre class="mermaid-source" data-diagram="(\d+)"><code>[\s\S]*?<\/code><\/pre>/g,
+      (original, index) => images.get(Number(index)) ?? original);
     node.frontmatter = result.frontmatter;
   }
 
@@ -120,22 +133,6 @@ ${hljsCss}
     'use strict';
     ${inlineJs()}
   </script>
-  ${sortedNotes.some(note => note.html.includes('class="mermaid"')) ? `
-  <script defer src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', function () {
-    // Mermaid の初期化
-    if (window.mermaid) {
-      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      mermaid.initialize({
-        startOnLoad: true,
-        theme: isDark ? 'dark' : 'default',
-        securityLevel: 'loose',
-        flowchart: { useMaxWidth: true, htmlLabels: true }
-      });
-    }
-    });
-  </script>` : ''}
 </body>
 </html>`;
 }

@@ -50,6 +50,7 @@ export interface BuildOptions {
   customCssPath?: string;
   templateDir?: string;
   overwrite?: boolean;
+  renderDiagram?: (source: string, theme: string) => Promise<string>;
   conversionContext?: (note: string) => ConversionContext;
 }
 

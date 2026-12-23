@@ -180,8 +180,17 @@ test('build embeds resolved images and links without CLI, protects existing file
   assert.equal(fs.readFileSync(outputPath, 'utf8'), html);
   graph.nodes.get(graph.startNote).content += '\n\n```mermaid\ngraph TD\nA-->B\n```';
   await buildHtml({ ...options, overwrite: true });
+  const fallback = fs.readFileSync(outputPath, 'utf8');
+  assert.match(fallback, /class="mermaid-source"[^>]*><code>graph TD\nA--&gt;B/);
+  assert.doesNotMatch(fallback, /<script[^>]+src=/);
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg"><text>開始</text></svg>';
+  await buildHtml({ ...options, overwrite: true, renderDiagram: async (source, theme) => {
+    assert.equal(theme, 'light');
+    assert.equal(source.trim(), 'graph TD\nA-->B');
+    return svg;
+  } });
   const withDiagram = fs.readFileSync(outputPath, 'utf8');
-  assert.match(withDiagram, /<script defer src="https:\/\/cdn\.jsdelivr\.net\/npm\/mermaid/);
-  assert.ok(withDiagram.indexOf('menuToggle.addEventListener') < withDiagram.indexOf('<script defer src='));
+  assert.ok(withDiagram.includes('data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64')));
+  assert.doesNotMatch(withDiagram, /mermaid-source|<script[^>]+src=/);
   await assert.rejects(buildHtml({ ...options, overwrite: true, customCssPath: path.join(base, 'missing.css') }), { code: 'ENOENT' });
 });

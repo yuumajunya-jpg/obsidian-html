@@ -7,6 +7,7 @@ import * as path from 'path';
 import * as fs from 'fs';
 import { crawl } from './crawler';
 import { buildHtml } from './builder';
+import { cliDiagrams } from './cli-diagrams';
 
 const pkg = JSON.parse(
   fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf-8')
@@ -82,12 +83,14 @@ program
     console.log(`🎨 HTMLをビルド中... (テーマ: ${theme})`);
 
     try {
+      const diagrams = cliDiagrams();
       await buildHtml({
+        renderDiagram: diagrams.render,
         graph,
         outputPath,
         theme,
         customCssPath: opts.css ? path.resolve(opts.css) : undefined,
-      });
+      }).finally(diagrams.close);
     } catch (error: any) {
       console.error('\n❌ HTMLの生成に失敗しました:');
       console.error(error.message);

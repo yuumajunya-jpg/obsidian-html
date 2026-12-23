@@ -23,6 +23,10 @@ if (fs.existsSync(srcTemplates)) {
   }
 }
 
+// Obsidian と同じギャラリー用 CSS を標準テーマに含める。
+fs.appendFileSync(path.join(dstTemplates, 'style.css'),
+  '\n' + fs.readFileSync(path.join(root, 'styles.css'), 'utf8'));
+
 // highlight.js のテーマCSSをコピー
 const hljsStylesDir = path.join(root, 'node_modules', 'highlight.js', 'styles');
 const themes = [

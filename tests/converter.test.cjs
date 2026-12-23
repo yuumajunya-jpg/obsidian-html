@@ -36,3 +36,26 @@ test('Obsidian image syntax in code remains literal', () => {
   assert.equal(render('`![[image.png]]`'), '<p><code>![[image.png]]</code></p>\n');
   assert.match(render('```\n![[image.png]]\n```'), /<code>!\[\[image\.png\]\]\n<\/code>/);
 });
+
+test('gallery keeps each image and its optional caption in one paragraph', () => {
+  const html = render('> [!gallery]\n> ![[a.png|240]]\n> **説明**\n>\n> ![[b.png]]\n\n本文');
+  assert.match(html, /data-callout="gallery"/);
+  assert.match(html, /<p><img[^>]*width="240"[^>]*><br>\s*<strong>説明<\/strong><\/p>\s*<p><img[^>]*><\/p>/);
+  assert.match(html, /<\/div>\s*<p>本文<\/p>/);
+});
+
+test('quoted display math drops only the quote markers, including on the closing line', () => {
+  for (const newline of ['\n', '\r\n']) {
+    for (const quote of ['> ', '>> ', '> > ']) {
+      const html = render(['前', '$$', 'a > b', '> c', '$$', '後'].map(line => quote + line).join(newline));
+      assert.ok(html.replace(/\r\n/g, '\n').includes('$$\na > b\n> c\n$$'), html);
+      assert.match(html, /<blockquote>[\s\S]*前[\s\S]*後[\s\S]*<\/blockquote>/);
+    }
+  }
+});
+
+test('callout math preserves TeX line breaks and outside math keeps leading inequalities', () => {
+  const html = render('> [!note]\n> $$\n> x = 1 \\\\\n> y > 2\n> $$');
+  assert.ok(html.includes('$$\nx = 1 \\\\\ny > 2\n$$'), html);
+  assert.ok(render('$$\nx\n> 0\n$$').includes('$$\nx\n> 0\n$$'));
+});

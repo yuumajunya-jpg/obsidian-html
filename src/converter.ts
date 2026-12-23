@@ -84,7 +84,18 @@ function extractMath(content: string): { processed: string; mathList: MathPlaceh
   let index = 0;
 
   // 1. ブロック数式 ($$ ... $$) を抽出 (非強欲マッチ)
-  let processed = content.replace(/\$\$([\s\S]+?)\$\$/g, (_match, tex) => {
+  let processed = content.replace(/\$\$([\s\S]+?)\$\$/g, (_match, tex: string, offset: number) => {
+    // 開始行の引用記号は Markdown に残し、続く行から同じ深さまで取り除く。
+    // 数式中の不等号や、引用の外にある行頭の > は保持する。
+    if (tex.includes('\n')) {
+      const start = content.lastIndexOf('\n', offset) + 1;
+      const prefix = content.slice(start, offset).match(/^(?:[ \t]*>)+/)?.[0];
+      if (prefix) {
+        const depth = prefix.split('>').length - 1;
+        const quoteMarkers = new RegExp(`\\n(?:[ \\t]*>[ \\t]?){1,${depth}}`, 'g');
+        tex = tex.replace(quoteMarkers, '\n');
+      }
+    }
     const placeholder = `MATHBLOCKPLACEHOLDER${index}XYZ`;
     mathList.push({ placeholder, tex: tex.trim(), isBlock: true });
     index++;

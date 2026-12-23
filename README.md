@@ -7,7 +7,7 @@ Obsidianノートを、リンクをたどりながら収集して1つのHTMLに�
 デスクトップ版Obsidian 1.5.0以上に対応しています。プラグイン実行時はNode.jsの別途インストール、Obsidian CLI、他の拡張機能は不要です。
 
 1. [GitHub Releases](https://github.com/yuumajunya-jpg/obsidian-html/releases/latest) のAssetsから `obsidian-html-X.Y.Z.zip` をダウンロードして展開します（`Source code (zip)` ではありません）。ビルドやNode.jsのインストールは不要です。
-2. 展開した `obsidian-html` フォルダーを、Vaultの `.obsidian/plugins/obsidian-html` にコピーします。`main.js`・`manifest.json`・`templates` フォルダーをすべて含めてコピーしてください。設定フォルダー名を変更している場合はその場所を使ってください。
+2. 展開した `obsidian-html` フォルダーを、Vaultの `.obsidian/plugins/obsidian-html` にコピーします。`main.js`・`manifest.json`・`styles.css`・`templates` フォルダーをすべて含めてコピーしてください。設定フォルダー名を変更している場合はその場所を使ってください。
 3. Obsidianを再起動し、「設定 → コミュニティプラグイン」で **Obsidian HTML** を有効にします。まだコミュニティ一覧には公開されていないため、手動インストールです。
 4. Markdownノートを開き、コマンドパレットで **Obsidian HTML: 現在のノートをHTMLに出力（深度を指定）** を実行します。左リボンのボタンやファイルの右クリックメニューからも実行できます。
 5. 開いた画面でリンクの深さと保存先を指定し、「HTMLを出力」を押します。深さ0は起点だけ、1は直接リンクしたノート、2はさらにそのリンク先までです。ノートへの埋め込みとプロパティ内のリンクも収集対象です。
@@ -46,6 +46,25 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package-plugin.ps1
 - **パンくずリスト（Breadcrumbs）**: 各ノートのヘッダーに起点からの遷移パスを表示。パンくず内のノート名をクリックして相互にジャンプ・スクロール可能です。
 - **Mermaid対応**: フローチャートやグラフ（` ```mermaid `）の動的描画に対応。
 - **サイドバー追跡**: スクロール位置と連動してサイドバー内のアクティブノートが自動追跡されてハイライトされます。
+
+### 画像を横に並べる
+
+`[!gallery]` の中に画像を1枚ずつ書き、画像の間に `>` だけの行を入れます。説明を付ける場合は、画像のすぐ次の行に書きます。
+
+```markdown
+> [!gallery]
+> ![[before.png]]
+> 調整前
+>
+> ![[after.png]]
+> **調整後**
+>
+> ![[detail.png|240]]
+```
+
+説明は各画像の下に中央揃えで表示されます。横幅が足りないときは次の行に折り返します。画像1枚でも使えます。
+
+Obsidianではプラグインを有効にすると、閲覧ビューとライブプレビューで専用のスタイルが適用されます。プラグインを使わない場合は [styles.css](styles.css) を `.obsidian/snippets/gallery.css` として保存し、「設定 → 外観 → CSSスニペット」で有効にしてください。HTML出力で独自のCSSを指定する場合は、その末尾に同じスタイルを追加してください。
 
 ## 必要環境
 

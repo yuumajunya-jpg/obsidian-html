@@ -1,5 +1,19 @@
 ビルド済みのObsidian HTMLプラグインです。利用時のNode.jsインストールやビルドは不要です。
 
+## 1.1.0の変更
+
+- Obsidianと標準テーマの出力HTMLで、`[!gallery]` を使って画像を横に並べられます。画像の次の行に説明を書くと、その画像の下に中央揃えで表示されます。画像の間には `>` だけの行を入れてください。
+- 引用やコールアウトに複数行の数式を書くと、引用記号の `>` が数式に混ざる不具合を修正しました。
+
+```markdown
+> [!gallery]
+> ![[before.png]]
+> 調整前
+>
+> ![[after.png]]
+> 調整後
+```
+
 ## 1.0.2の修正
 
 - 出力したHTMLでサイドバーを閉じると、ノートが画面中央に表示されるようになりました。
@@ -12,7 +26,7 @@
 ## インストール
 
 1. Assetsから `obsidian-html-X.Y.Z.zip` をダウンロードして展開します（Source codeのZIPではありません）。
-2. 展開した `obsidian-html` フォルダーを、Vaultの `.obsidian/plugins/` にコピーします。`main.js`・`manifest.json`・`templates/` がすべて含まれていることを確認してください。
+2. 展開した `obsidian-html` フォルダーを、Vaultの `.obsidian/plugins/` にコピーします。`main.js`・`manifest.json`・`styles.css`・`templates/` がすべて含まれていることを確認してください。
 3. Obsidianを再起動して、「設定 → コミュニティプラグイン」で **Obsidian HTML** を有効にします。
 
 更新時は、Obsidianを終了してから既存のプラグインフォルダーにファイルを上書きし、再起動してください。

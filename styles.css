@@ -1,0 +1,46 @@
+/* Shared by the Obsidian plugin and the default HTML theme. */
+.callout[data-callout="gallery"] {
+  background: none !important; /* Override snippet backgrounds on ordinary callouts. */
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+
+.callout[data-callout="gallery"]:not(.is-collapsible):not(details) > .callout-title {
+  display: none;
+}
+
+.callout[data-callout="gallery"] > .callout-content {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 1rem;
+  padding: 0;
+  align-items: start;
+}
+
+/* One paragraph per image, with optional caption text on the next line. */
+.callout[data-callout="gallery"] > .callout-content > p {
+  margin: 0;
+  min-width: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+  font-size: 0.9em;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.callout[data-callout="gallery"] .image-embed,
+.callout[data-callout="gallery"] img {
+  display: block;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.callout[data-callout="gallery"] img {
+  height: auto;
+  margin-bottom: 0.4rem;
+}
+
+.callout[data-callout="gallery"] :is(.image-embed, img) + br {
+  display: none;
+}

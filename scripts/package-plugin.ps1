@@ -12,7 +12,7 @@ if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$($manifest.v
     throw 'The Git tag must match the manifest version.'
 }
 $pluginDir = Join-Path $root 'plugin/obsidian-html'
-foreach ($file in @('main.js', 'manifest.json', 'templates/style.css', 'templates/hljs-dark.css', 'templates/hljs-light.css')) {
+foreach ($file in @('main.js', 'styles.css', 'manifest.json', 'templates/style.css', 'templates/hljs-dark.css', 'templates/hljs-light.css')) {
     if (-not (Test-Path -LiteralPath (Join-Path $pluginDir $file) -PathType Leaf)) {
         throw "Missing build output: $file. Run npm run build first."
     }

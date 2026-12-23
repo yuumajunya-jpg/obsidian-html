@@ -8,6 +8,7 @@ await build({
 });
 await mkdir('plugin/obsidian-html', { recursive: true });
 await copyFile('main.js', 'plugin/obsidian-html/main.js');
+await copyFile('styles.css', 'plugin/obsidian-html/styles.css');
 await copyFile('manifest.json', 'plugin/obsidian-html/manifest.json');
 await cp('dist/templates', 'plugin/obsidian-html/templates', { recursive: true });
 console.log('Plugin built: plugin/obsidian-html');

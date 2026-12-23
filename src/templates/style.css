@@ -95,7 +95,12 @@ body {
 /* ════════════════════════════════════════
    サイドバー
 ════════════════════════════════════════ */
+body.sidebar-open {
+  background-image: linear-gradient(to right, var(--bg-sidebar) var(--sidebar-width), transparent var(--sidebar-width));
+}
+
 .sidebar {
+  border-radius: 0;
   position: fixed;
   top: 0; left: 0;
   width: var(--sidebar-width);
@@ -198,7 +203,7 @@ body {
    メインコンテンツ
 ════════════════════════════════════════ */
 .main-content {
-  margin-left: 0;
+  margin-inline: auto;
   min-height: 100vh;
   padding: 2.5rem 2.5rem 5rem;
   padding-top: 4.5rem;
